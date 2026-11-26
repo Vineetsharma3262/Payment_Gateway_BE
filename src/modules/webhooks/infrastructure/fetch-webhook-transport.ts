@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import type {
   WebhookDeliveryAttempt,
   WebhookDeliveryResult,
@@ -10,7 +9,6 @@ import type {
  * endpoint can't block the request-path dispatcher; the retry worker handles
  * recovery when it lands.
  */
-@Injectable()
 export class FetchWebhookTransport implements WebhookTransport {
   constructor(private readonly timeoutMs: number = 8_000) {}
 

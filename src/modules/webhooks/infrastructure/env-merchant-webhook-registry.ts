@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import type {
   MerchantWebhookSubscription,
   MerchantWebhookSubscriptionRegistry,
@@ -19,7 +18,6 @@ import type {
  * Merchant ids may contain characters that are not valid in env var names
  * (`_` is allowed, letters and digits are allowed; others are coerced).
  */
-@Injectable()
 export class EnvMerchantWebhookRegistry implements MerchantWebhookSubscriptionRegistry {
   constructor(private readonly env: Record<string, string | undefined> = process.env) {}
 

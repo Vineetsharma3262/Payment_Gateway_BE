@@ -46,6 +46,8 @@ import {
  * Merchant subscriptions currently resolve from environment variables through
  * `EnvMerchantWebhookRegistry`; Phase 4 swaps it for a Prisma reader against
  * `webhook_endpoints` with the application-encrypted secret decrypted here.
+ * Both adapters are constructed in factories: their constructors take a plain
+ * env map and a timeout, which Nest cannot inject.
  */
 @Module({
   imports: [OrdersModule],
@@ -61,8 +63,14 @@ import {
       useFactory: (providers: PaymentProviderRegistry) =>
         new VerifySettleHubCallbackUseCase(providers),
     },
-    { provide: MERCHANT_WEBHOOK_SUBSCRIPTION_REGISTRY, useClass: EnvMerchantWebhookRegistry },
-    { provide: WEBHOOK_TRANSPORT, useClass: FetchWebhookTransport },
+    {
+      provide: MERCHANT_WEBHOOK_SUBSCRIPTION_REGISTRY,
+      useFactory: () => new EnvMerchantWebhookRegistry(process.env),
+    },
+    {
+      provide: WEBHOOK_TRANSPORT,
+      useFactory: () => new FetchWebhookTransport(),
+    },
     {
       provide: DISPATCH_ORDER_PAID_WEBHOOK_USE_CASE,
       inject: [MERCHANT_WEBHOOK_SUBSCRIPTION_REGISTRY, WEBHOOK_TRANSPORT, CLOCK, ID_GENERATOR],
