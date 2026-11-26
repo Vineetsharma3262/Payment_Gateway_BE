@@ -53,3 +53,22 @@ export interface MerchantLifecycle {
 }
 
 export const MERCHANT_LIFECYCLE = Symbol('MerchantLifecycle');
+
+/**
+ * Public-facing merchant branding — safe to show on the hosted checkout
+ * page (no auth required). Explicitly excludes contact or KYC data.
+ */
+export interface MerchantBranding {
+  readonly merchantId: string;
+  readonly displayName: string;
+  readonly brandColor: string | null;
+  readonly logoUrl: string | null;
+  readonly supportEmail: string | null;
+  readonly paymentMethods: readonly string[];
+}
+
+export interface MerchantBrandingReader {
+  getBranding(merchantId: string): Promise<MerchantBranding | null>;
+}
+
+export const MERCHANT_BRANDING_READER = Symbol('MerchantBrandingReader');

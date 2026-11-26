@@ -1,6 +1,6 @@
 /**
  * Development seed: one merchant in onboarding (test mode works immediately)
- * with a fake-provider test account, a test API key, and four demo logins
+ * with a SettleHub-provider test account, a test API key, and four demo logins
  * covering every audience the dashboard supports (`src/config/access.ts`):
  *
  *   super_admin  → platform admin, full access.
@@ -47,15 +47,18 @@ async function main(): Promise<void> {
       },
     });
 
+    // SettleHub (BharatSettle) UPI aggregator in test mode. The adapter is
+    // registered in PaymentProvidersModule; credentials come from the secrets
+    // provider under name `settlehub/test` ({collectionId, salt}).
     await prisma.merchantProviderAccount.upsert({
       where: { merchantId_mode: { merchantId: MERCHANT_ID, mode: 'test' } },
-      update: {},
+      update: { provider: 'settlehub', providerAccountId: 'settlehub_acc_devseed' },
       create: {
         id: `mpa_${randomBase62(24)}`,
         merchantId: MERCHANT_ID,
-        provider: 'fake',
+        provider: 'settlehub',
         mode: 'test',
-        providerAccountId: 'fake_acc_devseed',
+        providerAccountId: 'settlehub_acc_devseed',
         providerStatus: 'approved',
       },
     });

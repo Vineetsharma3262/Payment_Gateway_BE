@@ -26,7 +26,11 @@ export const environmentSchema = z
       .default('info'),
     APP_PUBLIC_BASE_URL: z.url(),
     CHECKOUT_BASE_URL: z.url(),
-    CORS_ALLOWED_ORIGINS: commaList.default([]),
+    // Baked-in default so Render / Netlify can boot with no env var set.
+    // Add new FE origins here (or override via the env var) and redeploy.
+    CORS_ALLOWED_ORIGINS: commaList.default([
+      'https://thunderous-cascaron-4beef3.netlify.app',
+    ]),
     SWAGGER_ENABLED: booleanString.default(false),
 
     DATABASE_URL: z.string().startsWith('postgresql://'),
@@ -39,8 +43,11 @@ export const environmentSchema = z
     RATE_LIMIT_TTL_MS: z.coerce.number().int().positive().default(60_000),
     RATE_LIMIT_MAX: z.coerce.number().int().positive().default(120),
 
-    PAYMENT_PROVIDER_DEFAULT: z.enum(['razorpay', 'stripe_connect', 'fake']).default('razorpay'),
+    PAYMENT_PROVIDER_DEFAULT: z
+      .enum(['razorpay', 'stripe_connect', 'settlehub', 'fake'])
+      .default('razorpay'),
     RAZORPAY_API_BASE_URL: z.url().default('https://api.razorpay.com'),
+    SETTLEHUB_API_BASE_URL: z.url().default('https://bharatsettle.com/settlehub/api/v1'),
     PROVIDER_HTTP_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(25_000).default(10_000),
 
     AWS_REGION: z.string().min(1).default('us-east-1'),

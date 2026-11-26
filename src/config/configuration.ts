@@ -18,6 +18,7 @@ export interface AppConfig {
   payments: {
     defaultProvider: Environment['PAYMENT_PROVIDER_DEFAULT'];
     razorpayBaseUrl: string;
+    settlehubBaseUrl: string;
     httpTimeoutMs: number;
   };
   aws: { region: string; outboxQueueUrl: string | undefined };
@@ -55,6 +56,7 @@ export function buildConfiguration(
     payments: {
       defaultProvider: env.PAYMENT_PROVIDER_DEFAULT,
       razorpayBaseUrl: env.RAZORPAY_API_BASE_URL,
+      settlehubBaseUrl: env.SETTLEHUB_API_BASE_URL,
       httpTimeoutMs: env.PROVIDER_HTTP_TIMEOUT_MS,
     },
     aws: { region: env.AWS_REGION, outboxQueueUrl: env.SQS_OUTBOX_QUEUE_URL },

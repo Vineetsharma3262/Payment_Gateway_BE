@@ -75,6 +75,11 @@ export class InMemoryOrderRepository implements OrderRepository {
     return Promise.resolve(row ? Order.rehydrate({ ...row }) : null);
   }
 
+  findById(orderId: string): Promise<Order | null> {
+    const row = this.rows.get(orderId);
+    return Promise.resolve(row ? Order.rehydrate({ ...row }) : null);
+  }
+
   insert(order: Order): Promise<void> {
     if (this.rows.has(order.id)) return Promise.reject(new Error('duplicate order id'));
     this.rows.set(order.id, snapshot(order, 0));

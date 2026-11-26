@@ -33,6 +33,11 @@ export class PrismaOrderRepository implements OrderRepository {
     return this.findForMerchant(mapping.merchantId, mapping.resourceId);
   }
 
+  async findById(orderId: string): Promise<Order | null> {
+    const row = await this.host.client.order.findUnique({ where: { id: orderId } });
+    return row ? this.toDomain(row) : null;
+  }
+
   async insert(order: Order): Promise<void> {
     await this.host.client.order.create({ data: { ...this.toRow(order), version: 0 } });
     await this.writeProviderMapping(order);

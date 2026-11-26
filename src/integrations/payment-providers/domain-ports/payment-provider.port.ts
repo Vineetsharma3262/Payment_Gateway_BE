@@ -7,7 +7,7 @@ import type { CapabilityMatrix } from './capabilities';
  * this boundary. Provider identifiers appear here only so they can be stored in
  * PayCo's internal mapping tables; they are never returned by the public API.
  */
-export type PaymentProviderName = 'razorpay' | 'stripe_connect' | 'fake';
+export type PaymentProviderName = 'razorpay' | 'stripe_connect' | 'settlehub' | 'fake';
 export type ProviderMode = 'test' | 'live';
 
 /** Reference to a merchant's sub-merchant / connected account at the provider. Internal only. */

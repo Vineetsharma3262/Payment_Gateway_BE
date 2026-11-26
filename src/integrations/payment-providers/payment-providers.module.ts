@@ -7,6 +7,8 @@ import {
 } from './domain-ports/payment-provider.port';
 import type { RazorpayCredentials } from './razorpay/razorpay.config';
 import { RazorpayPaymentProvider } from './razorpay/razorpay-payment-provider.adapter';
+import type { SettleHubCredentials } from './settlehub/settlehub.config';
+import { SettleHubPaymentProvider } from './settlehub/settlehub-payment-provider.adapter';
 import { StripeConnectPaymentProvider } from './stripe-connect/stripe-connect-payment-provider.adapter';
 import { FakePaymentProvider } from './testing/fake-payment-provider';
 import { StaticPaymentProviderRegistry } from './testing/in-memory-provider-registry';
@@ -29,6 +31,11 @@ import { StaticPaymentProviderRegistry } from './testing/in-memory-provider-regi
             baseUrl: config.payments.razorpayBaseUrl,
             timeoutMs: config.payments.httpTimeoutMs,
             credentials: (mode) => secrets.getJson<RazorpayCredentials>(`razorpay/${mode}`),
+          }),
+          new SettleHubPaymentProvider({
+            baseUrl: config.payments.settlehubBaseUrl,
+            timeoutMs: config.payments.httpTimeoutMs,
+            credentials: (mode) => secrets.getJson<SettleHubCredentials>(`settlehub/${mode}`),
           }),
           new StripeConnectPaymentProvider(),
         ];

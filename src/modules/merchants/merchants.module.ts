@@ -14,11 +14,13 @@ import { ID_GENERATOR, type IdGenerator } from '../../shared/application/id-gene
 import { UNIT_OF_WORK, type UnitOfWork } from '../../shared/application/unit-of-work.port';
 import { MerchantUseCases } from './application/merchant.use-cases';
 import { MERCHANT_REPOSITORY, type MerchantRepository } from './domain/merchant.repository';
+import { PrismaMerchantBrandingReader } from './infrastructure/prisma-merchant-branding.reader';
 import { PrismaMerchantPaymentProfileReader } from './infrastructure/prisma-merchant-payment-profile.reader';
 import { PrismaMerchantRepository } from './infrastructure/prisma-merchant.repository';
 import { MERCHANT_USE_CASES } from './merchants.tokens';
 import { AdminMerchantsController, MerchantController } from './presentation/merchant.controllers';
 import {
+  MERCHANT_BRANDING_READER,
   MERCHANT_LIFECYCLE,
   MERCHANT_PAYMENT_PROFILE_READER,
   MERCHANT_REGISTRAR,
@@ -30,6 +32,7 @@ import {
   controllers: [MerchantController, AdminMerchantsController],
   providers: [
     { provide: MERCHANT_PAYMENT_PROFILE_READER, useClass: PrismaMerchantPaymentProfileReader },
+    { provide: MERCHANT_BRANDING_READER, useClass: PrismaMerchantBrandingReader },
     { provide: MERCHANT_REPOSITORY, useClass: PrismaMerchantRepository },
     {
       provide: MERCHANT_USE_CASES,
@@ -67,6 +70,11 @@ import {
     { provide: MERCHANT_REGISTRAR, useExisting: MERCHANT_USE_CASES },
     { provide: MERCHANT_LIFECYCLE, useExisting: MERCHANT_USE_CASES },
   ],
-  exports: [MERCHANT_PAYMENT_PROFILE_READER, MERCHANT_REGISTRAR, MERCHANT_LIFECYCLE],
+  exports: [
+    MERCHANT_PAYMENT_PROFILE_READER,
+    MERCHANT_BRANDING_READER,
+    MERCHANT_REGISTRAR,
+    MERCHANT_LIFECYCLE,
+  ],
 })
 export class MerchantsModule {}
