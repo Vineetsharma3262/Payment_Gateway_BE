@@ -37,6 +37,10 @@ export interface AdminUserListFilters {
   search?: string;
   status?: 'active' | 'disabled' | 'invited';
   role?: 'super_admin' | 'admin' | 'staff' | 'merchant';
+  /** `platform` → Nimbus team only (super_admin/admin/staff). `merchant` → all merchant-side users. */
+  audience?: 'platform' | 'merchant';
+  /** Restrict to users who belong to a specific merchant workspace. */
+  merchantId?: string;
   page: number;
   pageSize: number;
 }

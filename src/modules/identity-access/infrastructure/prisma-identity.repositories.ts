@@ -137,6 +137,15 @@ export class PrismaAdminUserRepository implements AdminUserRepository {
       AND.push({ platformRole: null, memberships: { some: {} } });
     } else if (f.role) {
       AND.push({ platformRole: f.role });
+    } else if (f.audience === 'platform') {
+      // Nimbus team only (super_admin/admin/staff). Keeps merchant logins out of
+      // the Users & Roles page without forcing the UI to pick a single role.
+      AND.push({ platformRole: { not: null } });
+    } else if (f.audience === 'merchant') {
+      AND.push({ platformRole: null, memberships: { some: {} } });
+    }
+    if (f.merchantId) {
+      AND.push({ memberships: { some: { merchantId: f.merchantId } } });
     }
     if (f.status === 'active') {
       AND.push({ status: 'active', OR: [{ mustChangePassword: false }, { lastLoginAt: { not: null } }] });

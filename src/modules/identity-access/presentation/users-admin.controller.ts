@@ -40,6 +40,10 @@ const listQuerySchema = z.object({
   search: z.string().max(200).optional(),
   status: z.enum(['active', 'disabled', 'invited']).optional(),
   role: z.enum(['super_admin', 'admin', 'staff', 'merchant']).optional(),
+  // `platform` = Nimbus team; `merchant` = any merchant login. Combine with
+  // `merchantId` to show one merchant's team on the merchant detail page.
+  audience: z.enum(['platform', 'merchant']).optional(),
+  merchantId: z.string().max(40).optional(),
 });
 
 const createUserSchema = z
@@ -89,6 +93,8 @@ export class UsersAdminController {
       search: q.search,
       status: q.status,
       role: q.role,
+      audience: q.audience,
+      merchantId: q.merchantId,
     };
     const result = await this.users.list(filters);
     return {
