@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, Post, Put, UseGuards } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
 import { ApiBearerAuth, ApiBody, ApiExcludeController, ApiOperation } from '@nestjs/swagger';
+import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { PrismaService } from '../../../shared/infrastructure/database/prisma.service';
 import type { UserContext } from '../../../shared/application/user-context';
@@ -174,7 +174,12 @@ export class OnboardingLiteController {
 
     const updated = await this.prisma.onboardingApplication.update({
       where: { merchantId: user.merchantId! },
-      data: { kycData: blob as Prisma.InputJsonValue, updatedAt: new Date() },
+      // Prisma's generated JSON input type is a union that the structural type
+      // of our KYC blob doesn't satisfy; cast at the boundary.
+      data: {
+        kycData: blob as unknown as Prisma.InputJsonValue,
+        updatedAt: new Date(),
+      },
     });
 
     const merchant = await this.prisma.merchant.findUnique({

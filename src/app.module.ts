@@ -9,6 +9,7 @@ import { RedisModule } from './infrastructure/cache/redis.module';
 import { REDIS_CLIENT } from './infrastructure/cache/redis.tokens';
 import { SecretsModule } from './infrastructure/secrets/secrets.module';
 import { PaymentProvidersModule } from './integrations/payment-providers/payment-providers.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { ApiCredentialsModule } from './modules/api-credentials/api-credentials.module';
 import { HealthModule } from './modules/health/health.module';
 import { AuditModule } from './modules/audit/audit.module';
@@ -68,6 +69,7 @@ import { ResponseEnvelopeInterceptor } from './shared/presentation/interceptors/
     MerchantOnboardingModule,
     ApiCredentialsModule,
     OrdersModule,
+    AnalyticsModule,
     // Bounded contexts — Phases 3–5 (domain cores implemented; routes answer 501 until their phase)
     CustomersModule,
     PaymentsModule,
