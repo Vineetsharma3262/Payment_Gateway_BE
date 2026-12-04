@@ -33,6 +33,7 @@ import {
   PrismaOnboardingDocumentRepository,
 } from './infrastructure/prisma-onboarding.repositories';
 import { ONBOARDING_USE_CASES } from './onboarding.tokens';
+import { OnboardingLiteController } from './presentation/onboarding-lite.controller';
 import {
   AdminOnboardingController,
   OnboardingController,
@@ -45,7 +46,7 @@ import {
 
 @Global()
 @Module({
-  controllers: [OnboardingController, AdminOnboardingController],
+  controllers: [OnboardingController, AdminOnboardingController, OnboardingLiteController],
   providers: [
     { provide: ONBOARDING_APPLICATION_REPOSITORY, useClass: PrismaOnboardingApplicationRepository },
     { provide: ONBOARDING_DOCUMENT_REPOSITORY, useClass: PrismaOnboardingDocumentRepository },

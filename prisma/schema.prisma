@@ -343,6 +343,9 @@ model OnboardingApplication {
   bankAccount             Json?     @map("bank_account")
   providerRequirements    Json      @default("[]") @map("provider_requirements")
   providerTermsAcceptedAt DateTime? @map("provider_terms_accepted_at") @db.Timestamptz(3)
+  /// Dashboard India-KYC blob (business details, signatory, bank, documents).
+  /// Separate from the US-KYB columns so we can migrate each surface piecewise.
+  kycData                 Json      @default("{}") @map("kyc_data")
   submittedAt             DateTime? @map("submitted_at") @db.Timestamptz(3)
   decidedAt               DateTime? @map("decided_at") @db.Timestamptz(3)
   rejectionReason         String?   @map("rejection_reason") @db.VarChar(500)
