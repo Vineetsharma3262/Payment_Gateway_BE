@@ -83,6 +83,7 @@ export class CreateOrderUseCase implements UseCase<CreateOrderInput, OrderDto> {
         amountMinor: amount.amountMinor,
         currency,
         receipt: input.receipt ?? null,
+        returnUrl: input.returnUrl ?? null,
         notes: input.notes ?? {},
       }),
     );
@@ -108,6 +109,7 @@ export class CreateOrderUseCase implements UseCase<CreateOrderInput, OrderDto> {
             mode: input.merchant.mode,
             amount,
             receipt: input.receipt,
+            returnUrl: input.returnUrl,
             notes: input.notes,
             now: this.deps.clock.now(),
           });

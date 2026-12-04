@@ -16,6 +16,7 @@ export interface HostedCheckoutSessionDto {
   amount: number;
   currency: string;
   receipt: string | null;
+  returnUrl: string | null;
   merchant: {
     id: string;
     displayName: string;
@@ -62,6 +63,7 @@ export class GetHostedCheckoutSessionUseCase {
       amount: order.amount.amountMinor,
       currency: order.amount.currency,
       receipt: order.receipt,
+      returnUrl: order.returnUrl,
       merchant: {
         id: branding.merchantId,
         displayName: branding.displayName,

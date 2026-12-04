@@ -12,6 +12,25 @@ import {
 } from '../../shared/application/domain-event-publisher.port';
 import { ID_GENERATOR, type IdGenerator } from '../../shared/application/id-generator.port';
 import { UNIT_OF_WORK, type UnitOfWork } from '../../shared/application/unit-of-work.port';
+import {
+  ADMIN_USER_PROVISIONING,
+  type AdminUserProvisioning,
+} from '../identity-access/public-api';
+import {
+  ONBOARDING_ADMIN_READER,
+  ONBOARDING_ADMIN_REVIEWER,
+  type OnboardingAdminReader,
+  type OnboardingAdminReviewer,
+} from '../merchant-onboarding/public-api';
+import {
+  ADMIN_MERCHANT_PRICING_STORE,
+  DefaultAdminMerchantPricingStore,
+  type AdminMerchantPricingStore,
+} from './application/admin-merchant-pricing';
+import {
+  ADMIN_MERCHANTS_SERVICE,
+  AdminMerchantsService,
+} from './application/admin-merchants.service';
 import { MerchantUseCases } from './application/merchant.use-cases';
 import { MERCHANT_REPOSITORY, type MerchantRepository } from './domain/merchant.repository';
 import { PrismaMerchantBrandingReader } from './infrastructure/prisma-merchant-branding.reader';
@@ -69,6 +88,35 @@ import {
     },
     { provide: MERCHANT_REGISTRAR, useExisting: MERCHANT_USE_CASES },
     { provide: MERCHANT_LIFECYCLE, useExisting: MERCHANT_USE_CASES },
+    {
+      provide: ADMIN_MERCHANT_PRICING_STORE,
+      inject: [CLOCK],
+      useFactory: (clock: Clock) => new DefaultAdminMerchantPricingStore(clock),
+    },
+    {
+      provide: ADMIN_MERCHANTS_SERVICE,
+      inject: [
+        MERCHANT_USE_CASES,
+        ADMIN_USER_PROVISIONING,
+        ONBOARDING_ADMIN_READER,
+        ONBOARDING_ADMIN_REVIEWER,
+        ADMIN_MERCHANT_PRICING_STORE,
+      ],
+      useFactory: (
+        merchants: MerchantUseCases,
+        admins: AdminUserProvisioning,
+        kycReader: OnboardingAdminReader,
+        kycReviewer: OnboardingAdminReviewer,
+        pricing: AdminMerchantPricingStore,
+      ) =>
+        new AdminMerchantsService({
+          merchants,
+          admins,
+          kycReader,
+          kycReviewer,
+          pricing,
+        }),
+    },
   ],
   exports: [
     MERCHANT_PAYMENT_PROFILE_READER,

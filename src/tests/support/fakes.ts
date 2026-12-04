@@ -111,6 +111,7 @@ function snapshot(order: Order, version: number): OrderProps {
     status: order.status,
     receipt: order.receipt,
     notes: order.notes,
+    returnUrl: order.returnUrl,
     providerOrder: order.providerOrder,
     failureReason: order.failureReason,
     createdAt: order.createdAt,

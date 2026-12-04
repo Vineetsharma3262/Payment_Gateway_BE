@@ -130,6 +130,8 @@ model Order {
   status        String   @db.VarChar(32)
   receipt       String?  @db.VarChar(40)
   notes         Json     @default("{}")
+  /// Merchant-provided URL the hosted checkout redirects to on success.
+  returnUrl     String?  @map("return_url") @db.VarChar(500)
   failureReason String?  @map("failure_reason") @db.VarChar(500)
   version       Int      @default(0)
   createdAt     DateTime @map("created_at") @db.Timestamptz(3)

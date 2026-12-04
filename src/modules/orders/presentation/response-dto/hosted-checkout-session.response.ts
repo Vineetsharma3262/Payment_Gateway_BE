@@ -30,6 +30,7 @@ export class HostedCheckoutSessionResponse {
   @ApiProperty({ description: 'Amount in the smallest currency unit.' }) amount!: number;
   @ApiProperty() currency!: string;
   @ApiPropertyOptional({ nullable: true, type: String }) receipt!: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) return_url!: string | null;
   @ApiProperty({ type: MerchantResponse }) merchant!: MerchantResponse;
   @ApiProperty({ type: [String] }) methods!: readonly string[];
   @ApiProperty() provider_name!: string;
@@ -47,6 +48,7 @@ export class HostedCheckoutSessionResponse {
       amount: dto.amount,
       currency: dto.currency.toLowerCase(),
       receipt: dto.receipt,
+      return_url: dto.returnUrl,
       merchant: {
         id: dto.merchant.id,
         display_name: dto.merchant.displayName,

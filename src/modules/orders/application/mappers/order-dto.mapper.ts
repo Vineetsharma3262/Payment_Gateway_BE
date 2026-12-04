@@ -12,6 +12,7 @@ export function toOrderDto(order: Order): OrderDto {
     status: order.status,
     receipt: order.receipt,
     notes: { ...order.notes },
+    returnUrl: order.returnUrl,
     failureReason: order.failureReason,
     createdAt: order.createdAt.toISOString(),
     updatedAt: order.updatedAt.toISOString(),

@@ -18,6 +18,7 @@ export const ORDER_LIMITS = {
   notesMaxKeys: 15,
   notesKeyMaxLength: 40,
   notesValueMaxLength: 256,
+  returnUrlMaxLength: 500,
 } as const;
 
 export interface OrderProps {
@@ -28,6 +29,7 @@ export interface OrderProps {
   status: OrderStatus;
   receipt: string | null;
   notes: OrderNotes;
+  returnUrl: string | null;
   providerOrder: ProviderOrderRef | null;
   failureReason: string | null;
   createdAt: Date;
@@ -42,6 +44,7 @@ export interface CreateOrderParams {
   amount: Money;
   receipt?: string | null;
   notes?: Record<string, string>;
+  returnUrl?: string | null;
   now: Date;
 }
 
@@ -59,6 +62,7 @@ export class Order extends AggregateRoot {
     if (!params.amount.isPositive()) throw new InvalidOrderAmountError(params.amount.amountMinor);
     const receipt = Order.validateReceipt(params.receipt ?? null);
     const notes = Order.validateNotes(params.notes ?? {});
+    const returnUrl = Order.validateReturnUrl(params.returnUrl ?? null, params.mode);
 
     const order = new Order({
       id: params.id,
@@ -68,6 +72,7 @@ export class Order extends AggregateRoot {
       status: 'created',
       receipt,
       notes,
+      returnUrl,
       providerOrder: null,
       failureReason: null,
       createdAt: params.now,
@@ -103,6 +108,9 @@ export class Order extends AggregateRoot {
   }
   get providerOrder(): ProviderOrderRef | null {
     return this.props.providerOrder;
+  }
+  get returnUrl(): string | null {
+    return this.props.returnUrl;
   }
   get failureReason(): string | null {
     return this.props.failureReason;
@@ -177,6 +185,33 @@ export class Order extends AggregateRoot {
         ...extra,
       },
     });
+  }
+
+  /**
+   * Live orders MUST use an https return URL; test mode also allows http on
+   * localhost / loopback for local merchant development. Length-bounded to
+   * fit the schema column + keep audit logs sensible.
+   */
+  private static validateReturnUrl(url: string | null, mode: OrderMode): string | null {
+    if (url === null) return null;
+    const trimmed = url.trim();
+    if (trimmed.length === 0) return null;
+    if (trimmed.length > ORDER_LIMITS.returnUrlMaxLength) {
+      throw new InvalidOrderReceiptError(ORDER_LIMITS.returnUrlMaxLength);
+    }
+    let parsed: URL;
+    try {
+      parsed = new URL(trimmed);
+    } catch {
+      throw new InvalidOrderReceiptError(ORDER_LIMITS.returnUrlMaxLength);
+    }
+    if (mode === 'live' && parsed.protocol !== 'https:') {
+      throw new InvalidOrderReceiptError(ORDER_LIMITS.returnUrlMaxLength);
+    }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      throw new InvalidOrderReceiptError(ORDER_LIMITS.returnUrlMaxLength);
+    }
+    return trimmed;
   }
 
   private static validateReceipt(receipt: string | null): string | null {

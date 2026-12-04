@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Param, Patch, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import type { UserContext } from '../../../shared/application/user-context';
@@ -13,6 +13,10 @@ import {
   toOpenApiSchema,
   ZodValidationPipe,
 } from '../../../shared/presentation/validation/zod-validation.pipe';
+import {
+  ADMIN_MERCHANTS_SERVICE,
+  type AdminMerchantsService,
+} from '../application/admin-merchants.service';
 import type { MerchantDto, MerchantUseCases } from '../application/merchant.use-cases';
 import { PAYMENT_METHODS } from '../domain/merchant';
 import { MERCHANT_USE_CASES } from '../merchants.tokens';
@@ -36,6 +40,44 @@ const feeScheduleSchema = z.object({ fee_schedule_id: z.string().max(40).nullabl
 const listSchema = paginationQuerySchema.extend({
   status: z.enum(['onboarding', 'active', 'suspended', 'closed']).optional(),
 });
+const createMerchantSchema = z
+  .object({
+    name: z.string().trim().min(2).max(200),
+    legalName: z.string().trim().min(2).max(200),
+    /** Free-text business category (e.g. "E-commerce"). Echoed back; not persisted on the merchant row yet. */
+    category: z.string().trim().min(1).max(80),
+    owner: z.object({
+      name: z.string().trim().min(1).max(120),
+      email: z.email().max(254),
+    }),
+    password: z.string().min(1).max(200),
+    sendLoginEmail: z.boolean().default(true),
+  })
+  .strict();
+
+const kycReviewSchema = z
+  .object({
+    decision: z.enum(['approve', 'reject']),
+    reason: z.string().trim().max(500).optional(),
+  })
+  .strict();
+
+const methodRateSchema = z.object({
+  method: z.enum(PAYMENT_METHODS),
+  percentBps: z.coerce.number().int().min(0).max(10_000),
+  fixedFee: z.coerce.number().int().min(0),
+});
+
+const updatePricingSchema = z
+  .object({
+    rates: z.array(methodRateSchema).min(1),
+    limits: z.object({
+      maxPerTxn: z.coerce.number().int().positive(),
+      dailyAmount: z.coerce.number().int().positive(),
+      monthlyAmount: z.coerce.number().int().positive(),
+    }),
+  })
+  .strict();
 
 export function merchantResponse(m: MerchantDto) {
   return {
@@ -90,33 +132,109 @@ export class MerchantController {
   }
 }
 
-/** Internal administrators only. */
+/**
+ * Internal administrators only.
+ *
+ * The dashboard expects a richer merchant shape than the DB currently persists
+ * (business type, MCC, settlement cycle, 30-day rollups). `AdminMerchantsService`
+ * maps the stored data to the dashboard contract with sensible defaults; the
+ * real values will land as the onboarding flow, analytics pipelines and a
+ * dedicated `merchant_pricing` table populate them.
+ */
 @ApiTags('Admin')
 @ApiBearerAuth('session')
 @UseGuards(JwtAuthGuard)
 @RequirePlatformAdmin()
 @Controller({ path: 'admin/merchants', version: '1' })
 export class AdminMerchantsController {
-  constructor(@Inject(MERCHANT_USE_CASES) private readonly merchants: MerchantUseCases) {}
+  constructor(
+    @Inject(MERCHANT_USE_CASES) private readonly merchants: MerchantUseCases,
+    @Inject(ADMIN_MERCHANTS_SERVICE) private readonly admin: AdminMerchantsService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'List merchants' })
   async list(@Query(new ZodValidationPipe(listSchema)) q: z.infer<typeof listSchema>) {
-    const page = await this.merchants.list(
+    return this.admin.list(
       { status: q.status },
       { limit: q.limit, startingAfter: q.starting_after },
     );
-    return {
-      ...page,
-      items: page.items.map((m) => ({ ...merchantResponse(m), fee_schedule_id: m.feeScheduleId })),
-    };
+  }
+
+  @Get('options')
+  @ApiOperation({
+    summary: 'Lightweight {id, name} list for FE pickers',
+    description: 'Returns at most 200 merchants for merchant-filter dropdowns.',
+  })
+  async options() {
+    return this.admin.options();
+  }
+
+  @Get('pricing')
+  @ApiOperation({ summary: 'List per-merchant pricing (discount rates + limits)' })
+  async listPricing(@Query(new ZodValidationPipe(paginationQuerySchema)) q: z.infer<typeof paginationQuerySchema>) {
+    return this.admin.listPricing({ limit: q.limit, startingAfter: q.starting_after });
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Create a new merchant workspace with its first (owner) login',
+    description:
+      'Starts the merchant in onboarding status (test mode unlocked immediately, live after KYB approval). The owner can sign in with the temporary password and is forced to rotate it.',
+  })
+  @ApiBody({ schema: toOpenApiSchema(createMerchantSchema) })
+  async create(
+    @CurrentUser() actor: UserContext,
+    @Body(new ZodValidationPipe(createMerchantSchema)) body: z.infer<typeof createMerchantSchema>,
+  ) {
+    return this.admin.create({
+      name: body.name,
+      legalName: body.legalName,
+      category: body.category,
+      owner: body.owner,
+      password: body.password,
+      sendLoginEmail: body.sendLoginEmail,
+      actor: { userId: actor.userId },
+    });
   }
 
   @Get(':merchantId')
   @ApiOperation({ summary: 'Get a merchant' })
   async get(@Param('merchantId') merchantId: string) {
-    const m = await this.merchants.get(merchantId);
-    return { ...merchantResponse(m), fee_schedule_id: m.feeScheduleId };
+    return this.admin.get(merchantId);
+  }
+
+  @Get(':merchantId/kyc')
+  @ApiOperation({ summary: 'Get the merchant’s KYC application' })
+  async kyc(@Param('merchantId') merchantId: string) {
+    return this.admin.getKyc(merchantId);
+  }
+
+  @Post(':merchantId/kyc/review')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Approve or reject the merchant’s KYC application (audited)' })
+  @ApiBody({ schema: toOpenApiSchema(kycReviewSchema) })
+  async reviewKyc(
+    @CurrentUser() user: UserContext,
+    @Param('merchantId') merchantId: string,
+    @Body(new ZodValidationPipe(kycReviewSchema)) body: z.infer<typeof kycReviewSchema>,
+  ) {
+    return this.admin.reviewKyc(merchantId, {
+      decision: body.decision,
+      reason: body.reason,
+      actor: { type: 'user', id: user.userId },
+    });
+  }
+
+  @Put(':merchantId/pricing')
+  @ApiOperation({ summary: 'Update the merchant’s pricing (discount rates + limits)' })
+  @ApiBody({ schema: toOpenApiSchema(updatePricingSchema) })
+  async updatePricing(
+    @Param('merchantId') merchantId: string,
+    @Body(new ZodValidationPipe(updatePricingSchema)) body: z.infer<typeof updatePricingSchema>,
+  ) {
+    return this.admin.updatePricing(merchantId, body);
   }
 
   @Patch(':merchantId/status')

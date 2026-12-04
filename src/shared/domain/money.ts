@@ -2,14 +2,16 @@ import { InvariantViolationError } from './domain-error';
 import { ValueObject } from './value-object';
 
 /**
- * ISO-4217 currencies PayCo understands. The PRD scope is US merchants and USD
- * only; widening this list is a product decision, not a code change alone.
+ * ISO-4217 currencies PayCo understands. INR is the primary currency for the
+ * SettleHub (UPI) pay-in flow; USD is kept for historical parity with the
+ * original US pilot. Widening further is a product decision — adding a code
+ * entry alone does not add gateway coverage.
  */
-export const SUPPORTED_CURRENCIES = ['USD'] as const;
+export const SUPPORTED_CURRENCIES = ['USD', 'INR'] as const;
 export type Currency = (typeof SUPPORTED_CURRENCIES)[number];
 
-/** Minor units per major unit. USD is cents. */
-const MINOR_UNIT_FACTOR: Record<Currency, number> = { USD: 100 };
+/** Minor units per major unit. USD = cents, INR = paise. */
+const MINOR_UNIT_FACTOR: Record<Currency, number> = { USD: 100, INR: 100 };
 
 export class CurrencyMismatchError extends InvariantViolationError {
   constructor(a: Currency, b: Currency) {

@@ -72,6 +72,7 @@ export class OrdersController {
       amountMinor: body.amount,
       currency: body.currency,
       receipt: body.receipt,
+      returnUrl: body.return_url,
       notes: body.notes,
     });
     return OrderResponse.from(order, this.config.checkout.baseUrl);

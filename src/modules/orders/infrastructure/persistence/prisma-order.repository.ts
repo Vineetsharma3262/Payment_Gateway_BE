@@ -84,6 +84,7 @@ export class PrismaOrderRepository implements OrderRepository {
       status: order.status,
       receipt: order.receipt,
       notes: { ...order.notes },
+      returnUrl: order.returnUrl,
       failureReason: order.failureReason,
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,
@@ -102,6 +103,7 @@ export class PrismaOrderRepository implements OrderRepository {
       status: row.status as OrderStatus,
       receipt: row.receipt,
       notes: row.notes as Record<string, string>,
+      returnUrl: row.returnUrl,
       providerOrder: mapping
         ? ProviderOrderRef.of(mapping.provider, mapping.providerResourceId)
         : null,

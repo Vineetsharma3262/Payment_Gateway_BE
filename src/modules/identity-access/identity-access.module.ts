@@ -57,9 +57,10 @@ import {
   PrismaSessionRepository,
   PrismaUserRepository,
 } from './infrastructure/prisma-identity.repositories';
+import { AdminUserProvisioningAdapter } from './infrastructure/admin-user-provisioning.adapter';
 import { AuthController } from './presentation/auth.controller';
 import { UsersAdminController } from './presentation/users-admin.controller';
-import { USER_DIRECTORY } from './public-api';
+import { ADMIN_USER_PROVISIONING, USER_DIRECTORY } from './public-api';
 
 /** Global: ACCESS_TOKEN_VERIFIER (JwtAuthGuard) and USER_DIRECTORY are used across contexts. */
 @Global()
@@ -207,7 +208,8 @@ import { USER_DIRECTORY } from './public-api';
           dashboardBaseUrl: config.auth.dashboardBaseUrl,
         }),
     },
+    { provide: ADMIN_USER_PROVISIONING, useClass: AdminUserProvisioningAdapter },
   ],
-  exports: [ACCESS_TOKEN_VERIFIER, USER_DIRECTORY],
+  exports: [ACCESS_TOKEN_VERIFIER, USER_DIRECTORY, ADMIN_USER_PROVISIONING],
 })
 export class IdentityAccessModule {}

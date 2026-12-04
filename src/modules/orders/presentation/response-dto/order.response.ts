@@ -30,6 +30,9 @@ export class OrderResponse {
   @ApiPropertyOptional({ nullable: true, type: String })
   receipt!: string | null;
 
+  @ApiPropertyOptional({ nullable: true, type: String })
+  return_url!: string | null;
+
   @ApiProperty({ type: 'object', additionalProperties: { type: 'string' } })
   notes!: Record<string, string>;
 
@@ -54,6 +57,7 @@ export class OrderResponse {
       status: dto.status,
       livemode: dto.mode === 'live',
       receipt: dto.receipt,
+      return_url: dto.returnUrl,
       notes: dto.notes,
       checkout:
         dto.status === 'awaiting_payment'

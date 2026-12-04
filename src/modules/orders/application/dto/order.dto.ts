@@ -12,6 +12,8 @@ export interface OrderDto {
   status: OrderStatus;
   receipt: string | null;
   notes: Record<string, string>;
+  /** Merchant-provided URL the hosted checkout redirects to on success. */
+  returnUrl: string | null;
   failureReason: string | null;
   createdAt: string;
   updatedAt: string;
@@ -21,9 +23,10 @@ export interface CreateOrderInput {
   merchant: MerchantContext;
   idempotencyKey: string;
   amountMinor: number;
-  /** As received; the use case enforces the USD-only restriction. */
+  /** As received; the use case enforces the supported-currencies restriction. */
   currency: string;
   receipt?: string;
+  returnUrl?: string;
   notes?: Record<string, string>;
 }
 

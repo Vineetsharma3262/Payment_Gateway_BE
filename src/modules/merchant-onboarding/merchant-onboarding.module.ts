@@ -27,6 +27,7 @@ import {
   type OnboardingApplicationRepository,
   type OnboardingDocumentRepository,
 } from './domain/onboarding.repositories';
+import { OnboardingAdminAdapter } from './infrastructure/onboarding-admin.adapter';
 import {
   PrismaOnboardingApplicationRepository,
   PrismaOnboardingDocumentRepository,
@@ -36,7 +37,11 @@ import {
   AdminOnboardingController,
   OnboardingController,
 } from './presentation/onboarding.controllers';
-import { ONBOARDING_STARTER } from './public-api';
+import {
+  ONBOARDING_ADMIN_READER,
+  ONBOARDING_ADMIN_REVIEWER,
+  ONBOARDING_STARTER,
+} from './public-api';
 
 @Global()
 @Module({
@@ -87,7 +92,10 @@ import { ONBOARDING_STARTER } from './public-api';
         }),
     },
     { provide: ONBOARDING_STARTER, useExisting: ONBOARDING_USE_CASES },
+    OnboardingAdminAdapter,
+    { provide: ONBOARDING_ADMIN_READER, useExisting: OnboardingAdminAdapter },
+    { provide: ONBOARDING_ADMIN_REVIEWER, useExisting: OnboardingAdminAdapter },
   ],
-  exports: [ONBOARDING_STARTER],
+  exports: [ONBOARDING_STARTER, ONBOARDING_ADMIN_READER, ONBOARDING_ADMIN_REVIEWER],
 })
 export class MerchantOnboardingModule {}
