@@ -127,11 +127,15 @@ export class UserAdminUseCases {
     });
 
     if (input.sendLoginEmail) {
+      // Best-effort: Resend's free tier will reject recipients outside the
+      // account owner's inbox until a verified domain is added. Do not fail
+      // the admin-create flow on delivery errors — the account is already
+      // created and the password is rotated at first login.
       await this.sendInvitationEmail({
         user: createdUser,
         temporaryPassword: input.password,
         invitedBy: input.actorEmail,
-      });
+      }).catch(() => undefined);
     }
 
     const persisted = await this.deps.adminUsers.getById(createdUser.id);

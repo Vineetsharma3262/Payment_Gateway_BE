@@ -32,6 +32,8 @@ export interface AdminUserProvisioning {
   }): Promise<AdminUserSummary>;
   /** Looks up the acting admin's own email for the invitation "invited by" line. */
   emailOf(userId: string): Promise<string | null>;
+  /** True when no user with this email exists yet. Called before creating a merchant so an email conflict doesn't leave an orphan merchant row. */
+  emailAvailable(email: string): Promise<boolean>;
 }
 
 export const ADMIN_USER_PROVISIONING = Symbol('AdminUserProvisioning');

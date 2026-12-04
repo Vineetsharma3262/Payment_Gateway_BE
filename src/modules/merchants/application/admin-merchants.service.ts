@@ -1,3 +1,4 @@
+import { ConflictError } from '../../../shared/application/application-error';
 import type {
   AdminUserProvisioning,
   AdminUserSummary,
@@ -145,6 +146,13 @@ export class AdminMerchantsService {
     actor: { userId: string };
   }): Promise<{ merchant: DashboardMerchant; owner: DashboardOwner }> {
     const actorEmail = (await this.deps.admins.emailOf(input.actor.userId)) ?? 'A Nimbus admin';
+    // Pre-check the owner email BEFORE creating the merchant row so an email
+    // conflict does not leave an orphan merchant behind (the merchant insert
+    // and user insert cross module boundaries and cannot share a single
+    // transaction without a Nest-wide unit of work).
+    if (!(await this.deps.admins.emailAvailable(input.owner.email))) {
+      throw new ConflictError('An account with this email already exists.');
+    }
     const { merchantId } = await this.deps.merchants.register({
       legalName: input.legalName,
       displayName: input.name,

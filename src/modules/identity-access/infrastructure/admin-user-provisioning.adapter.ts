@@ -40,6 +40,11 @@ export class AdminUserProvisioningAdapter implements AdminUserProvisioning {
     const user = await this.userRepo.findById(userId);
     return user?.email ?? null;
   }
+
+  async emailAvailable(email: string): Promise<boolean> {
+    const existing = await this.userRepo.findByEmail(email.trim().toLowerCase());
+    return !existing;
+  }
 }
 
 function toSummary(item: AdminUserListItem): AdminUserSummary {
